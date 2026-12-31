@@ -12,8 +12,8 @@ class GridHandler:
 
     def __init__(self, screen):
 
-        screen_width = screen.get_width()
-        screen_height = screen.get_height()
+        self.screen_width = screen.get_width()
+        self.screen_height = screen.get_height()
 
         left_screen_padding = config.LEFT_SCREEN_PADDING
         right_screen_padding = config.RIGHT_SCREEN_PADDING
@@ -25,8 +25,8 @@ class GridHandler:
 
         top_ui_padding = config.TOP_UI_PADDING
 
-        grid_area_width = screen_width - left_screen_padding - right_screen_padding - left_grid_padding - right_grid_padding
-        grid_area_height = screen_height - top_ui_padding - top_grid_padding - bottom_grid_padding
+        grid_area_width = self.screen_width - left_screen_padding - right_screen_padding - left_grid_padding - right_grid_padding
+        grid_area_height = self.screen_height - top_ui_padding - top_grid_padding - bottom_grid_padding
 
         self.grid_line_color = config.GRID_LINE_COLOR
         self.grid_line_width = config.GRID_LINE_WIDTH
@@ -43,22 +43,22 @@ class GridHandler:
             Line(pg.Vector2(left_screen_padding + left_grid_padding + (grid_area_width / 3), 
                             top_ui_padding + top_grid_padding), 
                 pg.Vector2(left_screen_padding + left_grid_padding + (grid_area_width / 3), 
-                           screen_height - bottom_grid_padding)),
+                           self.screen_height - bottom_grid_padding)),
             # second vertical line
-            Line(pg.Vector2(screen_width - right_screen_padding - right_grid_padding - (grid_area_width / 3), 
+            Line(pg.Vector2(self.screen_width - right_screen_padding - right_grid_padding - (grid_area_width / 3), 
                             top_ui_padding + top_grid_padding), 
-                pg.Vector2(screen_width - right_screen_padding - right_grid_padding - (grid_area_width / 3),
-                           screen_height - bottom_grid_padding)),
+                pg.Vector2(self.screen_width - right_screen_padding - right_grid_padding - (grid_area_width / 3),
+                           self.screen_height - bottom_grid_padding)),
             # first horizontal line
             Line(pg.Vector2(left_screen_padding + left_grid_padding,
                             top_ui_padding + top_grid_padding + (grid_area_height / 3)), 
-                pg.Vector2(screen_width - right_screen_padding - right_grid_padding,
+                pg.Vector2(self.screen_width - right_screen_padding - right_grid_padding,
                             top_ui_padding + top_grid_padding + (grid_area_height / 3))),
             # second horizontal line
             Line(pg.Vector2(left_screen_padding + left_grid_padding,
-                            screen_height - bottom_grid_padding - (grid_area_height / 3)), 
-                pg.Vector2(screen_width - right_screen_padding - right_grid_padding,
-                           screen_height - bottom_grid_padding - (grid_area_height / 3)))
+                            self.screen_height - bottom_grid_padding - (grid_area_height / 3)), 
+                pg.Vector2(self.screen_width - right_screen_padding - right_grid_padding,
+                           self.screen_height - bottom_grid_padding - (grid_area_height / 3)))
         ]
 
         symbol_size = config.SYMBOL_SIZE
@@ -67,7 +67,10 @@ class GridHandler:
         self.x_image = pg.transform.smoothscale(x_raw, symbol_size)
         self.o_image = pg.transform.smoothscale(o_raw, symbol_size)
 
-    def draw_grid(self, screen, grid):
+        self.turn_ui_font = config.TURN_UI_FONT
+        self.turn_ui_text_color = config.TURN_UI_COLOR
+
+    def draw_grid(self, screen, grid, turn):
 
         screen.fill(self.grid_background_color)
 
@@ -88,6 +91,14 @@ class GridHandler:
                         img = self.o_image
                     img_rect = img.get_rect(center = (center_x, center_y))
                     screen.blit(img, img_rect)
+
+        text_surf = ""
+        if turn % 2 != 0:
+            text_surf = self.turn_ui_font.render("Player 1 turn:", True, self.turn_ui_text_color)
+        else:
+            text_surf = self.turn_ui_font.render("Player 2 turn:", True, self.turn_ui_text_color)
+        text_rect = text_surf.get_rect(center = (self.screen_width // 2, (self.screen_height // 2) - (self.screen_height // 2.5)))
+        screen.blit(text_surf, text_rect)
 
     def get_cell_from_pos(self, click_pos):
 

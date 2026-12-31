@@ -62,7 +62,6 @@ class MenuHandler:
         self.x_image = pg.transform.smoothscale(x_raw, symbol_size)
         self.o_image = pg.transform.smoothscale(o_raw, symbol_size)
 
-
     def draw_start_menu(self, screen):
 
         screen.fill(self.menu_background_color)
@@ -90,7 +89,7 @@ class MenuHandler:
         pg.draw.rect(screen, self.button_color, self.choose_o_button)
         screen.blit(self.choose_o_surface, self.choose_o_rect)
 
-    def draw_end_menu(self, screen, situation):
+    def draw_end_menu(self, screen, situation, match_type):
 
         screen.fill(self.menu_background_color)
 
@@ -98,7 +97,10 @@ class MenuHandler:
         if situation == "PLAYER_1_WIN":
             text_surf = self.win_message_font.render("Player 1 Wins!!!", True, self.win_message_text_color)
         elif situation == "PLAYER_2_WIN":
-            text_surf = self.win_message_font.render("Player 2 Wins!!!", True, self.win_message_text_color)
+            if match_type == "PVP_MATCH":
+                text_surf = self.win_message_font.render("Player 2 Wins!!!", True, self.win_message_text_color)
+            else:
+                text_surf = self.win_message_font.render("AI Wins!!!", True, self.win_message_text_color)
         else:
             text_surf = self.draw_message_font.render("Draw...", True, self.draw_message_text_color)
         text_rect = text_surf.get_rect(center = (self.screen_width // 2, self.screen_height // 2))

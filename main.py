@@ -5,6 +5,7 @@ import config
 from menu_handler import MenuHandler
 from grid_handler import GridHandler
 from game_handler import GameHandler
+from bot import AI_Opponent
 
 # automatically initalizes the display
 pg.init()
@@ -23,11 +24,15 @@ grid = [
 menu_handler = MenuHandler(screen)
 grid_handler = GridHandler(screen)
 game_handler = GameHandler(grid)
+ai_opponent = AI_Opponent("")
 
 # MENU, SYMBOL_CHOICE, GAME, END
 program_state = "MENU"
 # PVP_MATCH, AI_MATCH
 match_type = None
+
+ai_thinking_time = config.AI_THINKING_TIME
+ai_move_time = None
 
 while running:
 
@@ -39,6 +44,7 @@ while running:
 
             running = False
 
+
         elif program_state == "MENU":
 
             if event.type == pg.MOUSEBUTTONDOWN and event.button == 1:
@@ -49,6 +55,7 @@ while running:
                         match_type = "PVP_MATCH"
                     else:
                         match_type = "AI_MATCH"
+
                 
         elif program_state == "SYMBOL_CHOICE":
 
@@ -57,14 +64,16 @@ while running:
                 if click == "X" or click == "O":
                     if click == "X":
                         game_handler.start_game("X", "O")
+                        ai_opponent.symbol = "O"
                     else:
                         game_handler.start_game("O", "X")
+                        ai_opponent.symbol = "X"
                     program_state = "GAME"
 
 
         elif program_state == "GAME":
 
-            if match_type == "PVP_MATCH":
+            if match_type == "PVP_MATCH" or (match_type == "AI_MATCH" and game_handler.turn % 2 != 0):
                 if event.type == pg.MOUSEBUTTONDOWN and event.button == 1:
                     row, col = grid_handler.get_cell_from_pos(event.pos)
                     if row is not None and col is not None:
@@ -74,33 +83,49 @@ while running:
                             if "WIN" in situation or situation == "DRAW":
                                 program_state = "END"
 
-            # AI_MATCH
-            else:
-                pass
 
         elif program_state == "END":
 
             if event.type == pg.MOUSEBUTTONDOWN and event.button == 1:
                 if menu_handler.handle_button_click(event.pos, program_state) == "BACK_TO_MENU":
+                    ai_move_time = None
                     program_state = "MENU"
 
     # 2 screen drawing =============================================
 
     if program_state == "MENU":
-
         menu_handler.draw_start_menu(screen)
 
     elif program_state == "SYMBOL_CHOICE":
-
         menu_handler.draw_symbol_choice_menu(screen)
 
     elif program_state == "GAME":
-
-        grid_handler.draw_grid(screen, game_handler.grid)
+        grid_handler.draw_grid(screen, game_handler.grid, game_handler.turn)
 
     elif program_state == "END":
+        menu_handler.draw_end_menu(screen, situation, match_type)
 
-        menu_handler.draw_end_menu(screen, situation)
+    # 3 ai logic =============================================
+
+    if program_state == "GAME":
+
+        if match_type == "AI_MATCH" and game_handler.turn % 2 == 0:
+
+            current_time = pg.time.get_ticks()
+
+            if ai_move_time is None:
+                ai_move_time = current_time + ai_thinking_time
+
+            elif current_time >= ai_move_time:
+                row, col = ai_opponent.choose_move(grid)
+                if row is not None and col is not None:
+                    move = game_handler.make_move(row, col)
+                    # no need to check for invalid moves beacuse the bot cant "click" an occupied cell
+                    situation = game_handler.check_win()
+                    if "WIN" in situation or situation == "DRAW":
+                            program_state = "END"
+
+                    ai_move_time = None
 
     pg.display.flip()
     clock.tick(60)

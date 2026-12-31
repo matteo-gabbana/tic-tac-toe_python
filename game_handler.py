@@ -1,7 +1,3 @@
-import pygame as pg
-
-import config
-
 class GameHandler:
 
     # actual "backend" grid
