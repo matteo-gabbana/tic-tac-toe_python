@@ -13,3 +13,6 @@ class GameHandler:
 
     def check_win(turn):
         pass
+
+    def reset_game(self):
+        pass
