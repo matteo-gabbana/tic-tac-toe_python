@@ -9,6 +9,9 @@ class MenuHandler:
         self.screen_width = screen.get_width()
         self.screen_height = screen.get_height()
 
+        self.main_title_font = config.MAIN_TITLE_FONT
+        self.main_title_color = config.MAIN_TITLE_COLOR
+
         button_font = config.BUTTON_FONT
         button_text_color = config.BUTTON_TEXT_COLOR
 
@@ -26,13 +29,13 @@ class MenuHandler:
         # pvp mode button
         self.pvp_button = base_button.copy()
         self.pvp_button.center = (self.screen_width / 2, ((self.screen_height / 3) * 2) - (base_button.height / 2))
-        self.pvp_surface = button_font.render("You vs FRIEND", True, button_text_color)
+        self.pvp_surface = button_font.render("Play vs FRIEND", True, button_text_color)
         self.pvp_rect = self.pvp_surface.get_rect(center = self.pvp_button.center)
 
         # ai mode button
         self.ai_button = base_button.copy()
         self.ai_button.center = (self.screen_width / 2, ((self.screen_height / 3) * 2) + base_button.height)
-        self.ai_surface = button_font.render("You vs AI", True, button_text_color)
+        self.ai_surface = button_font.render("Play vs AI", True, button_text_color)
         self.ai_rect = self.ai_surface.get_rect(center = self.ai_button.center)
 
         # back to menu button
@@ -53,10 +56,25 @@ class MenuHandler:
         self.choose_o_surface = button_font.render("Player1 uses O", True, button_text_color)
         self.choose_o_rect = self.choose_o_surface.get_rect(center = self.choose_o_button.center)
 
+        symbol_size = config.SYMBOL_SIZE
+        x_raw = pg.image.load("assets/x.png").convert_alpha()
+        o_raw = pg.image.load("assets/o.png").convert_alpha()
+        self.x_image = pg.transform.smoothscale(x_raw, symbol_size)
+        self.o_image = pg.transform.smoothscale(o_raw, symbol_size)
+
 
     def draw_start_menu(self, screen):
 
         screen.fill(self.menu_background_color)
+
+        text_surf = self.main_title_font.render("TIC - TAC - TOE", True, self.main_title_color)
+        text_rect = text_surf.get_rect(center = (self.screen_width // 2, (self.screen_height // 2) - (self.screen_height // 3)))
+        screen.blit(text_surf, text_rect)
+
+        x_img_rect = self.x_image.get_rect(center = (self.screen_width / 2 - (self.screen_width / 12), self.screen_height / 2 - (self.screen_height / 5.5)))
+        screen.blit(self.x_image, x_img_rect)
+        o_img_rect = self.o_image.get_rect(center = (self.screen_width / 2 + (self.screen_width / 12), self.screen_height / 2 - (self.screen_height / 5.5)))
+        screen.blit(self.o_image, o_img_rect)
 
         pg.draw.rect(screen, self.button_color, self.pvp_button)
         screen.blit(self.pvp_surface, self.pvp_rect)
